@@ -11,8 +11,8 @@ import (
 
 	"github.com/Sirupsen/logrus"
 	"github.com/codegangsta/cli"
-	"github.com/crosbymichael/containerd"
-	"github.com/crosbymichael/containerd/api/v1"
+	"github.com/docker/containerd"
+	"github.com/docker/containerd/api/v1"
 	"github.com/opencontainers/runc/libcontainer/utils"
 	"github.com/rcrowley/go-metrics"
 )

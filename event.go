@@ -10,12 +10,13 @@ import (
 type EventType string
 
 const (
-	ExitEventType           EventType = "exit"
-	StartContainerEventType EventType = "startContainer"
-	DeleteEventType         EventType = "deleteContainerEvent"
-	GetContainerEventType   EventType = "getContainer"
-	SignalEventType         EventType = "signal"
-	AddProcessEventType     EventType = "addProcess"
+	ExitEventType            EventType = "exit"
+	StartContainerEventType  EventType = "startContainer"
+	DeleteEventType          EventType = "deleteContainerEvent"
+	GetContainerEventType    EventType = "getContainer"
+	SignalEventType          EventType = "signal"
+	AddProcessEventType      EventType = "addProcess"
+	UpdateContainerEventType EventType = "updateContainer"
 )
 
 func NewEvent(t EventType) *Event {
@@ -35,6 +36,7 @@ type Event struct {
 	Status     int            `json:"status,omitempty"`
 	Signal     os.Signal      `json:"signal,omitempty"`
 	Process    *specs.Process `json:"process,omitempty"`
+	State      *State         `json:"state,omitempty"`
 	Containers []Container    `json:"-"`
 	Err        chan error     `json:"-"`
 }

@@ -1,12 +1,13 @@
-// +build !libcontainer
+// +build !libcontainer,!runc
 
 package containerd
 
 import (
-	"github.com/docker/containerd/runc"
+	"errors"
+
 	"github.com/docker/containerd/runtime"
 )
 
 func newRuntime(stateDir string) (runtime.Runtime, error) {
-	return runc.NewRuntime(stateDir)
+	return nil, errors.New("unsupported platform")
 }

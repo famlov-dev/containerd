@@ -210,7 +210,6 @@ func (s *service) Create(ctx context.Context, r *taskAPI.CreateTaskRequest) (_ *
 		return nil, err
 	}
 
-	s.id = r.ID
 	s.container = container
 
 	s.send(&eventstypes.TaskCreate{
@@ -251,14 +250,14 @@ func (s *service) Start(ctx context.Context, r *taskAPI.StartRequest) (*taskAPI.
 	}
 	switch r.ExecID {
 	case "":
-		s.send(&eventstypes.TaskExecStarted{
+		s.send(&eventstypes.TaskStart{
 			ContainerID: container.ID,
-			ExecID:      r.ExecID,
 			Pid:         uint32(p.Pid()),
 		})
 	default:
-		s.send(&eventstypes.TaskStart{
+		s.send(&eventstypes.TaskExecStarted{
 			ContainerID: container.ID,
+			ExecID:      r.ExecID,
 			Pid:         uint32(p.Pid()),
 		})
 	}
@@ -284,7 +283,7 @@ func (s *service) Delete(ctx context.Context, r *taskAPI.DeleteRequest) (*taskAP
 			s.platform.Close()
 		}
 		s.send(&eventstypes.TaskDelete{
-			ContainerID: s.id,
+			ContainerID: container.ID,
 			Pid:         uint32(p.Pid()),
 			ExitStatus:  uint32(p.ExitStatus()),
 			ExitedAt:    p.ExitedAt(),
@@ -487,9 +486,9 @@ func (s *service) Wait(ctx context.Context, r *taskAPI.WaitRequest) (*taskAPI.Wa
 	if err != nil {
 		return nil, err
 	}
-	p := container.Process(r.ExecID)
-	if p == nil {
-		return nil, errdefs.ToGRPCf(errdefs.ErrFailedPrecondition, "container must be created")
+	p, err := container.Process(r.ExecID)
+	if err != nil {
+		return nil, errdefs.ToGRPC(err)
 	}
 	p.Wait()
 
@@ -552,14 +551,17 @@ func (s *service) sendL(evt interface{}) {
 }
 
 func (s *service) checkProcesses(e runcC.Exit) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	shouldKillAll, err := shouldKillAllOnExit(s.container.Bundle)
+	container, err := s.getContainer()
+	if err != nil {
+		return
+	}
+
+	shouldKillAll, err := shouldKillAllOnExit(container.Bundle)
 	if err != nil {
 		log.G(s.context).WithError(err).Error("failed to check shouldKillAll")
 	}
 
-	for _, p := range s.container.All() {
+	for _, p := range container.All() {
 		if p.Pid() == e.Pid {
 			if shouldKillAll {
 				if ip, ok := p.(*proc.Init); ok {
@@ -572,7 +574,7 @@ func (s *service) checkProcesses(e runcC.Exit) {
 			}
 			p.SetExited(e.Status)
 			s.sendL(&eventstypes.TaskExit{
-				ContainerID: s.id,
+				ContainerID: container.ID,
 				ID:          p.ID(),
 				Pid:         uint32(e.Pid),
 				ExitStatus:  uint32(e.Status),
@@ -603,9 +605,9 @@ func shouldKillAllOnExit(bundlePath string) (bool, error) {
 }
 
 func (s *service) getContainerPids(ctx context.Context, id string) ([]uint32, error) {
-	p := s.container.Process("")
-	if p == nil {
-		return nil, errors.Wrapf(errdefs.ErrFailedPrecondition, "container must be created")
+	p, err := s.container.Process("")
+	if err != nil {
+		return nil, errdefs.ToGRPC(err)
 	}
 	ps, err := p.(*proc.Init).Runtime().Ps(ctx, id)
 	if err != nil {
@@ -644,9 +646,9 @@ func (s *service) getProcess(execID string) (rproc.Process, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := container.Process(execID)
-	if p == nil {
-		return nil, errdefs.ToGRPCf(errdefs.ErrNotFound, "process does not exist %s", execID)
+	p, err := container.Process(execID)
+	if err != nil {
+		return nil, errdefs.ToGRPC(err)
 	}
 	return p, nil
 }

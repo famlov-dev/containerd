@@ -15,7 +15,6 @@
 
         go version
         make | tee $LOGS_PATH/make.txt
-        make test | tee $LOGS_PATH/make_test.txt
 
         cp -r ./bin $RESULTS_PATH
       chdir: '{{ zuul.project.src_dir }}'

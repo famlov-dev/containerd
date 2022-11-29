@@ -17,10 +17,12 @@
 package main
 
 import (
+	"crypto"
 	"fmt"
 	"os"
 
 	"github.com/containerd/containerd/cmd/containerd/command"
+	"github.com/containerd/containerd/pkg/hasher"
 	"github.com/containerd/containerd/pkg/seed"
 
 	_ "github.com/containerd/containerd/cmd/containerd/builtins"
@@ -29,6 +31,7 @@ import (
 
 func init() {
 	seed.WithTimeAndRand()
+	crypto.RegisterHash(crypto.SHA256, hasher.NewSHA256)
 }
 
 func main() {

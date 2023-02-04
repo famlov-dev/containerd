@@ -22,7 +22,6 @@ import (
 
 	. "github.com/containerd/containerd"
 	"github.com/containerd/containerd/snapshots"
-	"github.com/containerd/containerd/snapshots/testsuite"
 )
 
 func newSnapshotter(ctx context.Context, root string) (snapshots.Snapshotter, func() error, error) {
@@ -40,8 +39,5 @@ func newSnapshotter(ctx context.Context, root string) (snapshots.Snapshotter, fu
 }
 
 func TestSnapshotterClient(t *testing.T) {
-	if testing.Short() {
-		t.Skip()
-	}
-	testsuite.SnapshotterSuite(t, "SnapshotterClient", newSnapshotter)
+	runTestSnapshotterClient(t)
 }

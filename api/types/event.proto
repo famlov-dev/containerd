@@ -22,7 +22,7 @@ import "github.com/containerd/containerd/api/types/fieldpath.proto";
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/containerd/containerd/v2/api/types;types";
+option go_package = "github.com/containerd/containerd/api/types;types";
 
 message Envelope {
 	option (containerd.types.fieldpath) = true;

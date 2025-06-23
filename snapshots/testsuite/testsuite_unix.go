@@ -27,3 +27,8 @@ func clearMask() func() {
 		syscall.Umask(oldumask)
 	}
 }
+
+// Used only on Windows to skip tests for certain host OS versions.
+func SkipTestOnHost() bool {
+	return false
+}
